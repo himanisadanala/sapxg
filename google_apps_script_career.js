@@ -8,7 +8,7 @@
  * 4. Save, then Deploy → New deployment → Web app
  *    - Execute as: Me
  *    - Who has access: Anyone
- * 5. Copy the deployed URL and provide it back here!
+ * 5. Deploy the updated version of the web app.
  */
 
 function doPost(e) {
@@ -26,15 +26,21 @@ function doPost(e) {
     // Format timestamp in Indian Standard Time (IST / GMT+05:30)
     var formattedTimestamp = Utilities.formatDate(new Date(), "GMT+05:30", "dd/MM/yyyy HH:mm:ss");
     
-    // Append a new row with the form data
     sheet.appendRow([
-      data.name,           // A: Name
-      data.email,          // B: Email
-      data.phone,          // C: Contact Number
-      data.training_code,  // D: Training Code
-      data.brief,          // E: Brief
-      data.source || '',   // F: Source Link (which WhatsApp link they came from)
-      formattedTimestamp    // G: Timestamp
+      data.training_code || '',                  // A: Training Code
+      formattedTimestamp,                        // B: Timestamp
+      data.name || '',                            // C: Name
+      data.email || '',                           // D: Email
+      data.phone || '',                           // E: Contact Number
+      data.education || '',                       // F: Education Background (Degree)
+      data.current_role || '',                    // G: Current Role
+      data.technology_experience_years || '',     // H: Current Technology Years of Experience
+      data.work_location || '',                   // I: Current Work Location
+      data.training_preference || '',             // J: Training Preference
+      data.already_working || '',                 // K: Already working
+      data.brief || '',                           // L: Brief on why you want to take this training
+      'New',                                      // M: Status
+      ''                                          // N: Remarks
     ]);
     
     return ContentService
