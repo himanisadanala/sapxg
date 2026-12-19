@@ -2,18 +2,23 @@
  * Google Apps Script — Career Form Handler
  * 
  * INSTRUCTIONS:
- * 1. Open your Google Sheet for Careers
+ * 1. Open the destination spreadsheet for training enquiries
  * 2. Go to Extensions → Apps Script
  * 3. Delete all existing code and paste this entire file
- * 4. Save, then Deploy → New deployment → Web app
+ * 4. Save, then Deploy → Manage deployments → Edit → New version → Deploy
  *    - Execute as: Me
  *    - Who has access: Anyone
- * 5. Copy the deployed URL and provide it back here!
+ *    - Training enquiries append fields to columns A:O in form order.
+ * 5. Keep the existing web app URL in script.js.
  */
 
 function doPost(e) {
   try {
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var spreadsheet = SpreadsheetApp.openById('1zD9AOsBOTHR_Ew07dePEJQvgHrl8RNDBs1JM47SotAY');
+    var sheet = spreadsheet.getSheetById(0);
+    if (!sheet) {
+      throw new Error('The destination worksheet (gid=0) was not found.');
+    }
     
     // Handle both FormData (e.parameter) and JSON (e.postData.contents)
     var data;
@@ -26,15 +31,23 @@ function doPost(e) {
     // Format timestamp in Indian Standard Time (IST / GMT+05:30)
     var formattedTimestamp = Utilities.formatDate(new Date(), "GMT+05:30", "dd/MM/yyyy HH:mm:ss");
     
-    // Append a new row with the form data
+    // Keep the sheet columns aligned with the training enquiry form.
     sheet.appendRow([
-      data.name,           // A: Name
-      data.email,          // B: Email
-      data.phone,          // C: Contact Number
-      data.training_code,  // D: Training Code
-      data.brief,          // E: Brief
-      data.source || '',   // F: Source Link (which WhatsApp link they came from)
-      formattedTimestamp    // G: Timestamp
+      data.training_code || '',       // A: Training Code
+      formattedTimestamp,             // B: Timestamp
+      data.name || '',                // C: Name
+      data.email || '',               // D: Email
+      data.phone || '',               // E: Contact Number
+      data.degree || '',              // F: Educational Background
+      data.current_role || '',        // G: Current Role
+      data.current_technology || '',  // H: Current Technology
+      data.years_experience || '',    // I: Years of Experience
+      data.working_location || '',    // J: Current Working Location
+      data.training_preference || '', // K: Training Preference
+      data.already_working || '',     // L: Already Working
+      data.brief || '',               // M: Training Reason
+      data.status || '',              // N: Status
+      data.remarks || ''              // O: Remarks
     ]);
     
     return ContentService

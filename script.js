@@ -65,7 +65,7 @@ document.querySelectorAll('.training .training-row').forEach((row) => {
 
 // ✅ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxL4yKMIO9Me92_FB_9l3se0TOM36w-B2yLa0_ufM00JbjZ5AokPuW4QWMbC_kp1hXYSQ/exec';
-const GOOGLE_SHEET_CAREER_URL = 'https://script.google.com/macros/s/AKfycbzVZ0sxXTy-vP9uRwus1x1FX_DRb65S2RVPoYMZUIXZyRT9toqDTZH8aioYfuJRlB0HDg/exec';
+const GOOGLE_SHEET_CAREER_URL = 'https://script.google.com/macros/s/AKfycbwFYiqdbrv2qisvpXnyJJzowG85DjfAk6LwCI_1b35iEAQ0jAZGj7Vqv04zpsi1yu56jA/exec';
 
 if (contactForm && formStatus) {
   contactForm.addEventListener('submit', async (event) => {
