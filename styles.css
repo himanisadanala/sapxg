@@ -541,6 +541,59 @@ body {
     fill: white;
 }
 
+.pre-training-registration {
+    display: block;
+}
+
+.pre-training-details {
+    width: 100%;
+}
+
+.pre-training-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    color: var(--blue);
+    font: 700 20px 'Space Grotesk', sans-serif;
+    border-bottom: 2px solid var(--yellow);
+    cursor: pointer;
+    list-style: none;
+}
+
+.pre-training-toggle::-webkit-details-marker {
+    display: none;
+}
+
+.pre-training-toggle span {
+    transition: transform .2s ease;
+}
+
+.pre-training-details[open] .pre-training-toggle span {
+    transform: rotate(180deg);
+}
+
+.pre-training-registration .pre-training-form {
+    width: 100%;
+    max-width: 850px;
+    margin: 24px auto 0;
+    box-sizing: border-box;
+}
+
+.pre-training-registration .pre-training-full-width {
+    grid-column: 1 / -1;
+}
+
+.pre-training-registration .pre-training-form .form-status {
+    margin: 0;
+}
+
+@media (max-width: 760px) {
+    .pre-training-registration .pre-training-full-width {
+      grid-column: auto;
+    }
+}
+
 
 
 
