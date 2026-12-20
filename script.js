@@ -68,6 +68,80 @@ const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxL4yKMIO9Me92
 const GOOGLE_SHEET_CAREER_URL = 'https://script.google.com/macros/s/AKfycbzVZ0sxXTy-vP9uRwus1x1FX_DRb65S2RVPoYMZUIXZyRT9toqDTZH8aioYfuJRlB0HDg/exec';
 const GOOGLE_SHEET_DEMO_URL = 'https://script.google.com/macros/s/AKfycbz8RxvhXT_oNYtWlAJqm2dHyTnc4EpKhB9JtZwcALYplLqGh5BX9E547WRlg5Psv3d-bQ/exec';
 
+function loadDemoTrainingCodes(select, endpoint, statusMsg) {
+  const callbackName = 'sapxgTrainingCodesCallback';
+  const script = document.createElement('script');
+  let finished = false;
+  let timeoutId;
+
+  const cleanup = () => {
+    window.clearTimeout(timeoutId);
+    script.remove();
+    delete window[callbackName];
+  };
+
+  const showLoadError = (message) => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+    select.innerHTML = '<option value="" disabled selected>Training codes unavailable</option>';
+    statusMsg.textContent = message;
+    statusMsg.style.color = '#dc2626';
+  };
+
+  window[callbackName] = (response) => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+
+    if (!response || response.status !== 'success' || !Array.isArray(response.codes)) {
+      select.innerHTML = '<option value="" disabled selected>Training codes unavailable</option>';
+      statusMsg.textContent = 'Could not load training codes. Please try again later.';
+      statusMsg.style.color = '#dc2626';
+      console.error('Training code list error:', response && response.message);
+      return;
+    }
+
+    select.innerHTML = '';
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    placeholder.textContent = response.codes.length
+      ? 'Select a training code'
+      : 'No active training codes';
+    select.appendChild(placeholder);
+
+    response.codes.forEach((code) => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = code;
+      select.appendChild(option);
+    });
+
+    if (response.codes.length) {
+      statusMsg.textContent = '';
+      statusMsg.style.color = '';
+    } else {
+      statusMsg.textContent = 'Please contact the administrator to add an active training code.';
+      statusMsg.style.color = '#dc2626';
+    }
+  };
+
+  script.onerror = () => {
+    showLoadError('Could not load training codes. Please try again later.');
+  };
+  timeoutId = window.setTimeout(() => {
+    showLoadError('Loading training codes timed out. Please refresh and try again.');
+  }, 10000);
+  script.src = endpoint
+    + '?action=listTrainingCodes&callback='
+    + encodeURIComponent(callbackName)
+    + '&_='
+    + Date.now();
+  document.head.appendChild(script);
+}
+
 if (contactForm && formStatus) {
   contactForm.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -124,6 +198,10 @@ if (careerForm) {
   const selectedCourseBadge = document.getElementById('selected-course');
   const isDemoForm = careerForm.dataset.demoForm === 'true';
 
+  if (isDemoForm && trainingSelect) {
+    loadDemoTrainingCodes(trainingSelect, GOOGLE_SHEET_DEMO_URL, careerForm.querySelector('.form-status'));
+  }
+
   if (courseParam && trainingSelect && !isDemoForm) {
     // Find the option whose value starts with the course code
     const matchingOption = Array.from(trainingSelect.options).find(
@@ -172,6 +250,11 @@ if (careerForm) {
       phone: countryCodeField
         ? "'" + countryCodeField.value + '  ' + phoneNumber
         : phoneNumber,
+      training_code: trainingSelect
+        ? (trainingSelect.disabled
+          ? careerForm.querySelector('input[name="training_code"]').value
+          : trainingSelect.value)
+        : (trainingCodeInput ? trainingCodeInput.value.trim() : ''),
       education: careerForm.querySelector('[name="education"]').value,
       current_role: careerForm.querySelector('[name="current_role"]').value,
       technology_experience_years: careerForm.querySelector('[name="technology_experience_years"]').value,
