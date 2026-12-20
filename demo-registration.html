@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Register for your selected SAPXG training program.">
+  <title>Training Registration | SAPXG Tech Private Limited</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css?v=26.0">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <style>
+    .demo-registration {
+      max-width: 1000px;
+      padding-top: 56px;
+      padding-bottom: 72px;
+    }
+    .demo-registration h1 {
+      margin: 0 0 12px;
+      font: 600 clamp(30px, 4vw, 44px)/1.1 'Space Grotesk', sans-serif;
+      color: var(--ink);
+    }
+    .demo-registration-intro {
+      margin: 0 0 8px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .demo-selected-training {
+      margin: 0 0 28px;
+      color: var(--blue);
+      font-weight: 700;
+    }
+    .demo-registration .pre-training-form {
+      width: 100%;
+      max-width: 850px;
+      margin: 0 auto;
+      box-sizing: border-box;
+    }
+    .demo-registration .pre-training-full-width {
+      grid-column: 1 / -1;
+    }
+    .demo-registration .form-status {
+      margin: 0;
+    }
+    @media (max-width: 760px) {
+      .demo-registration .pre-training-full-width {
+        grid-column: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html#home" aria-label="SAPXG home">
+      <img class="full-logo" src="sapxg logo.png" alt="SAPXG - A Smart Analytics &amp; Planning Experts Group">
+    </a>
+  </header>
+
+  <main class="pre-training-registration section-shell demo-registration">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow"><span></span> Training registration</div>
+        <h1>Register for this training</h1>
+      </div>
+    </div>
+    <p class="demo-registration-intro">Complete the form below for your selected program:</p>
+    <p class="demo-selected-training" id="selected-training" aria-live="polite"></p>
+
+    <form class="contact-form pre-training-form" id="career-form" data-demo-form="true">
+      <input type="hidden" name="training_code" value="">
+      <label>Name
+        <input type="text" name="name" placeholder="Your full name" autocomplete="name" required>
+      </label>
+      <label>Email
+        <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
+      </label>
+      <label>Contact Number
+        <input type="tel" name="phone" placeholder="Include country code, e.g. +91 9876543210" autocomplete="tel" required>
+      </label>
+      <label>Education Background (Degree)
+        <input type="text" name="education" placeholder="e.g. B.Tech in Computer Science" required>
+      </label>
+      <label>Current Role
+        <input type="text" name="current_role" placeholder="e.g. SAP Consultant" required>
+      </label>
+      <label>Current Technology Years of Experience
+        <input type="number" name="technology_experience_years" min="0" max="60" step="0.5" placeholder="e.g. 3.5" required>
+      </label>
+      <label>Current Work Location
+        <input type="text" name="work_location" placeholder="City, country" autocomplete="address-level2" required>
+      </label>
+      <label>Training Preference
+        <select name="training_preference" required>
+          <option value="" disabled selected hidden>Select a preference</option>
+          <option value="Online">Online</option>
+          <option value="On premises">On premises</option>
+          <option value="No preference">No preference</option>
+        </select>
+      </label>
+      <label>Are you already working?
+        <select name="already_working" required>
+          <option value="" disabled selected hidden>Select an option</option>
+          <option value="Yes">Yes</option>
+          <option value="No">No</option>
+        </select>
+      </label>
+      <label class="pre-training-full-width">Brief on why you want to take this training
+        <textarea name="brief" rows="4" placeholder="Tell us what you hope to learn..." required></textarea>
+      </label>
+      <label>Status
+        <input type="text" name="status" value="New" required>
+      </label>
+      <label class="pre-training-full-width">Remarks
+        <textarea name="remarks" rows="3" placeholder="Optional remarks"></textarea>
+      </label>
+      <button class="button button-yellow" type="submit">Submit Details <span>&#8594;</span></button>
+      <p class="form-status pre-training-full-width" role="status" aria-live="polite"></p>
+    </form>
+  </main>
+
+  <script src="script.js?v=9"></script>
+  <script>
+    const trainingCode = new URLSearchParams(window.location.search).get('training_code');
+    const trainingCodeInput = document.querySelector('#career-form [name="training_code"]');
+
+    if (!trainingCode || !trainingCode.trim()) {
+      window.location.replace('index.html#pre-training-registration');
+    } else {
+      trainingCodeInput.value = trainingCode;
+      trainingCodeInput.defaultValue = trainingCode;
+      document.getElementById('selected-training').textContent = trainingCode;
+    }
+  </script>
+</body>
+</html>

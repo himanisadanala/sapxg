@@ -2,6 +2,7 @@ const menuToggle = document.querySelector('.menu-toggle');
 const mainNav = document.querySelector('.main-nav');
 const contactForm = document.querySelector('#contact-form');
 const careerForm = document.querySelector('#career-form');
+const demoTrainingSelect = document.querySelector('#demo-training-code');
 const formStatus = document.querySelector('.form-status');
 
 function closeMenu() {
@@ -109,7 +110,7 @@ function loadDemoTrainingCodes(select, endpoint, statusMsg) {
     placeholder.selected = true;
     placeholder.textContent = response.codes.length
       ? 'Select a training code'
-      : 'No active training codes';
+      : 'No training codes found';
     select.appendChild(placeholder);
 
     response.codes.forEach((code) => {
@@ -123,7 +124,7 @@ function loadDemoTrainingCodes(select, endpoint, statusMsg) {
       statusMsg.textContent = '';
       statusMsg.style.color = '';
     } else {
-      statusMsg.textContent = 'Please contact the administrator to add an active training code.';
+      statusMsg.textContent = 'Add a training code to the TrainingCodes sheet, then reload this page.';
       statusMsg.style.color = '#dc2626';
     }
   };
@@ -140,6 +141,21 @@ function loadDemoTrainingCodes(select, endpoint, statusMsg) {
     + '&_='
     + Date.now();
   document.head.appendChild(script);
+}
+
+if (demoTrainingSelect) {
+  loadDemoTrainingCodes(
+    demoTrainingSelect,
+    GOOGLE_SHEET_DEMO_URL,
+    document.querySelector('#demo-training-status')
+  );
+
+  demoTrainingSelect.addEventListener('change', () => {
+    if (demoTrainingSelect.value) {
+      window.location.href = 'demo-registration.html?training_code='
+        + encodeURIComponent(demoTrainingSelect.value);
+    }
+  });
 }
 
 if (contactForm && formStatus) {
@@ -197,10 +213,6 @@ if (careerForm) {
   const trainingCodeInput = careerForm.querySelector('input[name="training_code"]');
   const selectedCourseBadge = document.getElementById('selected-course');
   const isDemoForm = careerForm.dataset.demoForm === 'true';
-
-  if (isDemoForm && trainingSelect) {
-    loadDemoTrainingCodes(trainingSelect, GOOGLE_SHEET_DEMO_URL, careerForm.querySelector('.form-status'));
-  }
 
   if (courseParam && trainingSelect && !isDemoForm) {
     // Find the option whose value starts with the course code

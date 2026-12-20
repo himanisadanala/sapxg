@@ -47,56 +47,17 @@
     </section>
 
     <section class="pre-training-registration section-shell" id="pre-training-registration">
-      <details class="pre-training-details reveal">
+      <details class="pre-training-details reveal" open>
         <summary class="pre-training-toggle">Demo Form <span aria-hidden="true">&#8595;</span></summary>
-      <form class="contact-form pre-training-form" id="career-form" data-demo-form="true">
-        <label>Name
-          <input type="text" name="name" placeholder="Your full name" autocomplete="name" required>
-        </label>
-        <label>Email
-          <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
-        </label>
-        <label>Contact Number
-          <input type="tel" name="phone" placeholder="Include country code, e.g. +91 9876543210" autocomplete="tel" required>
-        </label>
-        <label>Education Background (Degree)
-          <input type="text" name="education" placeholder="e.g. B.Tech in Computer Science" required>
-        </label>
-        <label>Current Role
-          <input type="text" name="current_role" placeholder="e.g. SAP Consultant" required>
-        </label>
-        <label>Current Technology Years of Experience
-          <input type="number" name="technology_experience_years" min="0" max="60" step="0.5" placeholder="e.g. 3.5" required>
-        </label>
-        <label>Current Work Location
-          <input type="text" name="work_location" placeholder="City, country" autocomplete="address-level2" required>
-        </label>
-        <label>Training Preference
-          <select name="training_preference" required>
-            <option value="" disabled selected hidden>Select a preference</option>
-            <option value="Online">Online</option>
-            <option value="On premises">On premises</option>
-            <option value="No preference">No preference</option>
+      <form class="contact-form pre-training-form" id="demo-training-form">
+        <label>Choose a Training Code
+          <select id="demo-training-code" required>
+            <option value="" disabled selected>Loading training codes...</option>
           </select>
         </label>
-        <label>Are you already working?
-          <select name="already_working" required>
-            <option value="" disabled selected hidden>Select an option</option>
-            <option value="Yes">Yes</option>
-            <option value="No">No</option>
-          </select>
-        </label>
-        <label class="pre-training-full-width">Brief on why you want to take this training
-          <textarea name="brief" rows="4" placeholder="Tell us what you hope to learn..." required></textarea>
-        </label>
-        <label>Status
-          <input type="text" name="status" value="New" required>
-        </label>
-        <label class="pre-training-full-width">Remarks
-          <textarea name="remarks" rows="3" placeholder="Optional remarks"></textarea>
-        </label>
-        <button class="button button-yellow" type="submit">Submit Details <span>&#8594;</span></button>
-        <p class="form-status pre-training-full-width" role="status" aria-live="polite"></p>
+        <p class="form-status pre-training-full-width" id="demo-training-status" role="status" aria-live="polite">
+          Select a training code to continue to its registration form.
+        </p>
       </form>
       </details>
     </section>
