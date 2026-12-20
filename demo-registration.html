@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Register for your selected SAPXG training program.">
+  <meta name="description" content="Register for an SAPXG training program.">
   <title>Training Registration | SAPXG Tech Private Limited</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -25,11 +25,6 @@
       margin: 0 0 8px;
       color: var(--muted);
       line-height: 1.6;
-    }
-    .demo-selected-training {
-      margin: 0 0 28px;
-      color: var(--blue);
-      font-weight: 700;
     }
     .demo-registration .pre-training-form {
       width: 100%;
@@ -61,14 +56,12 @@
     <div class="section-heading">
       <div>
         <div class="eyebrow"><span></span> Training registration</div>
-        <h1>Register for this training</h1>
+        <h1>Training registration</h1>
       </div>
     </div>
-    <p class="demo-registration-intro">Complete the form below for your selected program:</p>
-    <p class="demo-selected-training" id="selected-training" aria-live="polite"></p>
+    <p class="demo-registration-intro">Complete the form below to register for training:</p>
 
     <form class="contact-form pre-training-form" id="career-form" data-demo-form="true">
-      <input type="hidden" name="training_code" value="">
       <label>Name
         <input type="text" name="name" placeholder="Your full name" autocomplete="name" required>
       </label>
@@ -119,18 +112,6 @@
     </form>
   </main>
 
-  <script src="script.js?v=9"></script>
-  <script>
-    const trainingCode = new URLSearchParams(window.location.search).get('training_code');
-    const trainingCodeInput = document.querySelector('#career-form [name="training_code"]');
-
-    if (!trainingCode || !trainingCode.trim()) {
-      window.location.replace('index.html#pre-training-registration');
-    } else {
-      trainingCodeInput.value = trainingCode;
-      trainingCodeInput.defaultValue = trainingCode;
-      document.getElementById('selected-training').textContent = trainingCode;
-    }
-  </script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>

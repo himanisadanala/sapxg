@@ -2,7 +2,6 @@ const menuToggle = document.querySelector('.menu-toggle');
 const mainNav = document.querySelector('.main-nav');
 const contactForm = document.querySelector('#contact-form');
 const careerForm = document.querySelector('#career-form');
-const demoTrainingSelect = document.querySelector('#demo-training-code');
 const formStatus = document.querySelector('.form-status');
 
 function closeMenu() {
@@ -68,95 +67,6 @@ document.querySelectorAll('.training .training-row').forEach((row) => {
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxL4yKMIO9Me92_FB_9l3se0TOM36w-B2yLa0_ufM00JbjZ5AokPuW4QWMbC_kp1hXYSQ/exec';
 const GOOGLE_SHEET_CAREER_URL = 'https://script.google.com/macros/s/AKfycbz8RxvhXT_oNYtWlAJqm2dHyTnc4EpKhB9JtZwcALYplLqGh5BX9E547WRlg5Psv3d-bQ/exec';
 const GOOGLE_SHEET_DEMO_URL = 'https://script.google.com/macros/s/AKfycbx2k74hm3bozOCmlT1_cs1KBE0pJg9Guphc0tT6UBrdabfuSBz5UoQsfgeTKhdmbII-5A/exec';
-
-function loadDemoTrainingCodes(select, endpoint, statusMsg) {
-  const callbackName = 'sapxgTrainingCodesCallback';
-  const script = document.createElement('script');
-  let finished = false;
-  let timeoutId;
-
-  const cleanup = () => {
-    window.clearTimeout(timeoutId);
-    script.remove();
-    delete window[callbackName];
-  };
-
-  const showLoadError = (message) => {
-    if (finished) return;
-    finished = true;
-    cleanup();
-    select.innerHTML = '<option value="" disabled selected>Training codes unavailable</option>';
-    statusMsg.textContent = message;
-    statusMsg.style.color = '#dc2626';
-  };
-
-  window[callbackName] = (response) => {
-    if (finished) return;
-    finished = true;
-    cleanup();
-
-    if (!response || response.status !== 'success' || !Array.isArray(response.codes)) {
-      select.innerHTML = '<option value="" disabled selected>Training codes unavailable</option>';
-      statusMsg.textContent = 'Could not load training codes. Please try again later.';
-      statusMsg.style.color = '#dc2626';
-      console.error('Training code list error:', response && response.message);
-      return;
-    }
-
-    select.innerHTML = '';
-    const placeholder = document.createElement('option');
-    placeholder.value = '';
-    placeholder.disabled = true;
-    placeholder.selected = true;
-    placeholder.textContent = response.codes.length
-      ? 'Select a training code'
-      : 'No training codes found';
-    select.appendChild(placeholder);
-
-    response.codes.forEach((code) => {
-      const option = document.createElement('option');
-      option.value = code;
-      option.textContent = code;
-      select.appendChild(option);
-    });
-
-    if (response.codes.length) {
-      statusMsg.textContent = '';
-      statusMsg.style.color = '';
-    } else {
-      statusMsg.textContent = 'Add a training code to the TrainingCodes sheet, then reload this page.';
-      statusMsg.style.color = '#dc2626';
-    }
-  };
-
-  script.onerror = () => {
-    showLoadError('Could not load training codes. Please try again later.');
-  };
-  timeoutId = window.setTimeout(() => {
-    showLoadError('Loading training codes timed out. Please refresh and try again.');
-  }, 10000);
-  script.src = endpoint
-    + '?action=listTrainingCodes&callback='
-    + encodeURIComponent(callbackName)
-    + '&_='
-    + Date.now();
-  document.head.appendChild(script);
-}
-
-if (demoTrainingSelect) {
-  loadDemoTrainingCodes(
-    demoTrainingSelect,
-    GOOGLE_SHEET_DEMO_URL,
-    document.querySelector('#demo-training-status')
-  );
-
-  demoTrainingSelect.addEventListener('change', () => {
-    if (demoTrainingSelect.value) {
-      window.location.href = 'demo-registration.html?training_code='
-        + encodeURIComponent(demoTrainingSelect.value);
-    }
-  });
-}
 
 if (contactForm && formStatus) {
   contactForm.addEventListener('submit', async (event) => {
@@ -262,11 +172,6 @@ if (careerForm) {
       phone: countryCodeField
         ? "'" + countryCodeField.value + '  ' + phoneNumber
         : phoneNumber,
-      training_code: trainingSelect
-        ? (trainingSelect.disabled
-          ? careerForm.querySelector('input[name="training_code"]').value
-          : trainingSelect.value)
-        : (trainingCodeInput ? trainingCodeInput.value.trim() : ''),
       education: careerForm.querySelector('[name="education"]').value,
       current_role: careerForm.querySelector('[name="current_role"]').value,
       technology_experience_years: careerForm.querySelector('[name="technology_experience_years"]').value,
@@ -277,6 +182,14 @@ if (careerForm) {
       status: careerForm.querySelector('[name="status"]').value,
       remarks: careerForm.querySelector('[name="remarks"]').value,
     };
+
+    if (!isDemoForm) {
+      formData.training_code = trainingSelect
+        ? (trainingSelect.disabled
+          ? careerForm.querySelector('input[name="training_code"]').value
+          : trainingSelect.value)
+        : (trainingCodeInput ? trainingCodeInput.value.trim() : '');
+    }
 
     // Show loading state
     submitBtn.disabled = true;
