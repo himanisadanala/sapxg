@@ -22,3 +22,4 @@ jobs:
           port: 21
           server-dir: /domains/sapxg.com/public_html/
           state-name: .ftp-deploy-sync-state-domain-root.json
+          timeout: 60000
