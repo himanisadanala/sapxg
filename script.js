@@ -327,6 +327,23 @@ if (careerForm) {
     }
   }
 
+  if (registrationTrainingCode) {
+    const positionRegistrationForm = () => {
+      const header = document.querySelector('.site-header');
+      const availableHeight = window.innerHeight - (header ? header.offsetHeight : 0);
+      careerForm.scrollIntoView({
+        block: careerForm.offsetHeight <= availableHeight ? 'center' : 'start',
+        behavior: 'auto',
+      });
+    };
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(positionRegistrationForm);
+    } else {
+      window.requestAnimationFrame(positionRegistrationForm);
+    }
+  }
+
   careerForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
