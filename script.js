@@ -2,7 +2,10 @@ const menuToggle = document.querySelector('.menu-toggle');
 const mainNav = document.querySelector('.main-nav');
 const contactForm = document.querySelector('#contact-form');
 const careerForm = document.querySelector('#career-form');
-const formStatus = document.querySelector('.form-status');
+const demoTrainingSelect = document.querySelector('#demo-training-code');
+const registrationTrainingSelect = document.querySelector('#registration-training-code');
+const formStatus = document.querySelector('#contact-form .form-status');
+const registrationTrainingCode = new URLSearchParams(window.location.search).get('training_code') || '';
 
 function closeMenu() {
   if (menuToggle && mainNav) {
@@ -67,6 +70,166 @@ document.querySelectorAll('.training .training-row').forEach((row) => {
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxL4yKMIO9Me92_FB_9l3se0TOM36w-B2yLa0_ufM00JbjZ5AokPuW4QWMbC_kp1hXYSQ/exec';
 const GOOGLE_SHEET_CAREER_URL = 'https://script.google.com/macros/s/AKfycbz8RxvhXT_oNYtWlAJqm2dHyTnc4EpKhB9JtZwcALYplLqGh5BX9E547WRlg5Psv3d-bQ/exec';
 const GOOGLE_SHEET_DEMO_URL = 'https://script.google.com/macros/s/AKfycbx2k74hm3bozOCmlT1_cs1KBE0pJg9Guphc0tT6UBrdabfuSBz5UoQsfgeTKhdmbII-5A/exec';
+const TRAINING_REGISTRATION_CODES = [
+  'BDCS_LO_2610 - SAP Business Data Cloud Core Skills (BDC) - Online',
+  'BWDC_LO_2610 - SAP BW Modernization and SAP Business Data Cloud (BW Data Cloud)- Online',
+  'DTSP_CO_2610 - SAP Datasphere Core Skills (Datasphere) - Corporate',
+  'SACB_LO_2610 - SAP Analytics Cloud BI Core Skills (Analytics / BI) - Online',
+  'SACP_CO_2610 - SAP Analytics Cloud Planning Core Skills (SAC Planning / Analytics) - Corporate',
+  'HANA_LO_2610 - SAP HANA (HANA) - Online',
+  'HOCS_LO_2610 - SAP HANA Cloud (HANA Cloud) - Online',
+  'SACP-OP-B1 - SAP Analytics Cloud Planning Hands-on (SAC Planning / Analytics) - On premises',
+  'SDSP-OP-B1 - SAP Datasphere Hands-on (Datasphere) - On premises',
+];
+const isTrainingRegistrationCode = TRAINING_REGISTRATION_CODES.some(
+  (code) => code.toLowerCase() === registrationTrainingCode.trim().toLowerCase()
+);
+
+function loadDemoTrainingCodes(select, endpoint, statusMsg, selectedCode = '') {
+  const callbackName = 'sapxgTrainingCodesCallback';
+  const script = document.createElement('script');
+  let finished = false;
+  let timeoutId;
+
+  const cleanup = () => {
+    window.clearTimeout(timeoutId);
+    script.remove();
+    delete window[callbackName];
+  };
+
+  const renderTrainingCodes = (codes) => {
+    const isDemoCodeSelector = select.id === 'demo-training-code';
+    const configuredCodes = isDemoCodeSelector ? codes : TRAINING_REGISTRATION_CODES;
+    const availableCodes = [...new Set(
+      configuredCodes
+        .map((code) => String(code || '').trim())
+        .filter(Boolean)
+    )];
+    let selectedCodeFound = false;
+    select.innerHTML = '';
+
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.disabled = true;
+    placeholder.selected = true;
+    placeholder.textContent = availableCodes.length
+      ? (isDemoCodeSelector ? 'Select the demo code' : 'Select a training code')
+      : (isDemoCodeSelector ? 'No demo codes available' : 'No training codes available');
+    select.appendChild(placeholder);
+
+    availableCodes.forEach((code) => {
+      const option = document.createElement('option');
+      option.value = code;
+      option.textContent = code;
+      option.selected = code.toLowerCase() === selectedCode.trim().toLowerCase();
+      selectedCodeFound = selectedCodeFound || option.selected;
+      select.appendChild(option);
+    });
+
+    if (selectedCodeFound) {
+      placeholder.selected = false;
+    }
+
+    return availableCodes.length;
+  };
+
+  const showLoadError = (message) => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+    renderTrainingCodes([]);
+    statusMsg.textContent = message;
+    statusMsg.style.color = select.id === 'demo-training-code' ? '#dc2626' : '#a16207';
+  };
+
+  window[callbackName] = (response) => {
+    if (finished) return;
+    finished = true;
+    cleanup();
+
+    if (!response || response.status !== 'success' || !Array.isArray(response.codes)) {
+      renderTrainingCodes([]);
+      statusMsg.textContent = select.id === 'demo-training-code'
+        ? 'Could not load demo codes from the live list.'
+        : 'Could not load training codes from the live list. Showing the configured codes.';
+      statusMsg.style.color = select.id === 'demo-training-code' ? '#dc2626' : '#a16207';
+      console.error('Training code list error:', response && response.message);
+      return;
+    }
+
+    if (renderTrainingCodes(response.codes)) {
+      statusMsg.textContent = '';
+      statusMsg.style.color = '';
+    } else {
+      statusMsg.textContent = 'Add a demo code to the TrainingCodes sheet, then reload this page.';
+      statusMsg.style.color = '#dc2626';
+    }
+  };
+
+  script.onerror = () => {
+    showLoadError('Could not load the live training-code list. Showing the configured codes.');
+  };
+  timeoutId = window.setTimeout(() => {
+    showLoadError('Loading the live training-code list timed out. Showing the configured codes.');
+  }, 10000);
+  script.src = endpoint
+    + '?action=listTrainingCodes&callback='
+    + encodeURIComponent(callbackName)
+    + '&_='
+    + Date.now();
+  document.head.appendChild(script);
+}
+
+if (demoTrainingSelect) {
+  loadDemoTrainingCodes(
+    demoTrainingSelect,
+    GOOGLE_SHEET_DEMO_URL,
+    document.querySelector('#demo-training-status')
+  );
+
+  demoTrainingSelect.addEventListener('change', () => {
+    if (demoTrainingSelect.value) {
+      window.location.href = 'demo-registration.html?training_code='
+        + encodeURIComponent(demoTrainingSelect.value);
+    }
+  });
+}
+
+if (registrationTrainingSelect) {
+  const trainingCodeSelector = document.querySelector('#training-code-selector');
+  const selectedTrainingCodeField = document.querySelector('#selected-training-code-field');
+  const selectedTrainingCodeDisplay = document.querySelector('#selected-training-code-display');
+  const selectedTrainingCodeInput = document.querySelector('#selected-training-code');
+
+  if (registrationTrainingCode) {
+    registrationTrainingSelect.name = '_training_code';
+    registrationTrainingSelect.required = false;
+    trainingCodeSelector.hidden = true;
+    selectedTrainingCodeField.hidden = false;
+    selectedTrainingCodeDisplay.value = registrationTrainingCode;
+    selectedTrainingCodeInput.value = registrationTrainingCode;
+
+    if (!isTrainingRegistrationCode) {
+      document.querySelector('#registration-form-label').lastChild.textContent = ' Demo Form';
+      document.querySelector('#registration-form-heading').textContent = 'Demo Form';
+      document.title = 'Demo Form | SAPXG Tech Private Limited';
+    }
+  }
+
+  loadDemoTrainingCodes(
+    registrationTrainingSelect,
+    GOOGLE_SHEET_DEMO_URL,
+    document.querySelector('#registration-training-status'),
+    registrationTrainingCode
+  );
+
+  registrationTrainingSelect.addEventListener('change', () => {
+    if (registrationTrainingSelect.value) {
+      window.location.href = 'demo-registration.html?training_code='
+        + encodeURIComponent(registrationTrainingSelect.value);
+    }
+  });
+}
 
 if (contactForm && formStatus) {
   contactForm.addEventListener('submit', async (event) => {
@@ -123,6 +286,15 @@ if (careerForm) {
   const trainingCodeInput = careerForm.querySelector('input[name="training_code"]');
   const selectedCourseBadge = document.getElementById('selected-course');
   const isDemoForm = careerForm.dataset.demoForm === 'true';
+  const isDemoCodeForm = isDemoForm && Boolean(registrationTrainingCode) && !isTrainingRegistrationCode;
+  const demoSpecificFields = document.querySelector('#demo-specific-fields');
+
+  if (demoSpecificFields) {
+    demoSpecificFields.hidden = !isDemoCodeForm;
+    demoSpecificFields.querySelectorAll('input, select, textarea').forEach((field) => {
+      field.disabled = !isDemoCodeForm;
+    });
+  }
 
   if (courseParam && trainingSelect && !isDemoForm) {
     // Find the option whose value starts with the course code
@@ -172,24 +344,26 @@ if (careerForm) {
       phone: countryCodeField
         ? "'" + countryCodeField.value + '  ' + phoneNumber
         : phoneNumber,
-      education: careerForm.querySelector('[name="education"]').value,
-      current_role: careerForm.querySelector('[name="current_role"]').value,
-      technology_experience_years: careerForm.querySelector('[name="technology_experience_years"]').value,
-      work_location: careerForm.querySelector('[name="work_location"]').value,
-      training_preference: careerForm.querySelector('[name="training_preference"]').value,
-      already_working: careerForm.querySelector('[name="already_working"]').value,
       brief: careerForm.querySelector('[name="brief"]').value,
-      status: careerForm.querySelector('[name="status"]').value,
-      remarks: careerForm.querySelector('[name="remarks"]').value,
     };
 
-    if (!isDemoForm) {
-      formData.training_code = trainingSelect
-        ? (trainingSelect.disabled
-          ? careerForm.querySelector('input[name="training_code"]').value
-          : trainingSelect.value)
-        : (trainingCodeInput ? trainingCodeInput.value.trim() : '');
+    if (isDemoCodeForm) {
+      Object.assign(formData, {
+        education: careerForm.querySelector('[name="education"]').value,
+        current_role: careerForm.querySelector('[name="current_role"]').value,
+        current_technology: careerForm.querySelector('[name="current_technology"]').value,
+        technology_experience_years: careerForm.querySelector('[name="technology_experience_years"]').value,
+        work_location: careerForm.querySelector('[name="work_location"]').value,
+        training_preference: careerForm.querySelector('[name="training_preference"]').value,
+        already_working: careerForm.querySelector('[name="already_working"]').value,
+      });
     }
+
+    formData.training_code = trainingSelect
+      ? (trainingSelect.disabled
+        ? careerForm.querySelector('input[name="training_code"]').value
+        : trainingSelect.value)
+      : (trainingCodeInput ? trainingCodeInput.value.trim() : '');
 
     // Show loading state
     submitBtn.disabled = true;

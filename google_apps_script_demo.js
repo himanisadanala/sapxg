@@ -6,6 +6,19 @@ function doPost(e) {
 
     var data = JSON.parse(e.postData.contents);
     var spreadsheet = SpreadsheetApp.openById("1zD9AOsBOTHR_Ew07dePEJQvgHrl8RNDBs1JM47SotAY");
+    var codeSheet = spreadsheet.getSheetByName("TrainingCodes");
+    if (!codeSheet) {
+      throw new Error('The "TrainingCodes" sheet is missing.');
+    }
+
+    var submittedCode = String(data.training_code || "").trim();
+    var trainingCode = getTrainingCodes_(codeSheet).find(function(code) {
+      return code.toLowerCase() === submittedCode.toLowerCase();
+    });
+    if (!trainingCode) {
+      throw new Error("Please select an active training code.");
+    }
+
     var sheets = spreadsheet.getSheets().filter(function(candidate) {
       return candidate.getName() !== "TrainingCodes";
     });
@@ -15,6 +28,11 @@ function doPost(e) {
       throw new Error("The spreadsheet does not contain a worksheet.");
     }
 
+    var currentTechnologyHeader = sheet.getRange(1, 15);
+    if (!currentTechnologyHeader.getDisplayValue()) {
+      currentTechnologyHeader.setValue("Current Technology");
+    }
+
     var timestamp = Utilities.formatDate(
       new Date(),
       "GMT+05:30",
@@ -22,7 +40,7 @@ function doPost(e) {
     );
 
     sheet.appendRow([
-      "",
+      trainingCode,
       timestamp,
       data.name || "",
       data.email || "",
@@ -35,7 +53,8 @@ function doPost(e) {
       data.already_working || "",
       data.brief || "",
       data.status || "New",
-      data.remarks || ""
+      data.remarks || "",
+      data.current_technology || ""
     ]);
 
     return ContentService
@@ -54,11 +73,80 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
+  var parameters = e && e.parameter ? e.parameter : {};
+  if (parameters.action === "listTrainingCodes") {
+    var callbackName = "sapxgTrainingCodesCallback";
+    if (parameters.callback !== callbackName) {
+      return ContentService
+        .createTextOutput(JSON.stringify({
+          status: "error",
+          message: "Invalid callback."
+        }))
+        .setMimeType(ContentService.MimeType.JSON);
+    }
+
+    try {
+      var spreadsheet = SpreadsheetApp.openById("1zD9AOsBOTHR_Ew07dePEJQvgHrl8RNDBs1JM47SotAY");
+      var codeSheet = spreadsheet.getSheetByName("TrainingCodes");
+      if (!codeSheet) {
+        throw new Error('The "TrainingCodes" sheet is missing.');
+      }
+
+      return ContentService
+        .createTextOutput(callbackName + "(" + JSON.stringify({
+          status: "success",
+          codes: getDemoCodes_(codeSheet)
+        }) + ");")
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    } catch (error) {
+      return ContentService
+        .createTextOutput(callbackName + "(" + JSON.stringify({
+          status: "error",
+          message: error.message || String(error)
+        }) + ");")
+        .setMimeType(ContentService.MimeType.JAVASCRIPT);
+    }
+  }
+
   return ContentService
     .createTextOutput(JSON.stringify({
       status: "ok",
       message: "TraineesContactForm endpoint is active"
     }))
     .setMimeType(ContentService.MimeType.JSON);
+}
+
+function getTrainingCodes_(sheet) {
+  var codes = [
+    "BDCS_LO_2610 - SAP Business Data Cloud Core Skills (BDC) - Online",
+    "BWDC_LO_2610 - SAP BW Modernization and SAP Business Data Cloud (BW Data Cloud)- Online",
+    "DTSP_CO_2610 - SAP Datasphere Core Skills (Datasphere) - Corporate",
+    "SACB_LO_2610 - SAP Analytics Cloud BI Core Skills (Analytics / BI) - Online",
+    "SACP_CO_2610 - SAP Analytics Cloud Planning Core Skills (SAC Planning / Analytics) - Corporate",
+    "HANA_LO_2610 - SAP HANA (HANA) - Online",
+    "HOCS_LO_2610 - SAP HANA Cloud (HANA Cloud) - Online",
+    "SACP-OP-B1 - SAP Analytics Cloud Planning Hands-on (SAC Planning / Analytics) - On premises",
+    "SDSP-OP-B1 - SAP Datasphere Hands-on (Datasphere) - On premises"
+  ];
+  codes = codes.concat(getDemoCodes_(sheet));
+
+  return codes.filter(function(code, index) {
+    return codes.indexOf(code) === index;
+  });
+}
+
+function getDemoCodes_(sheet) {
+  var lastRow = sheet.getLastRow();
+  if (lastRow < 2) {
+    return [];
+  }
+
+  return sheet.getRange(2, 1, lastRow - 1, 1).getDisplayValues()
+    .map(function(row) {
+      return String(row[0] || "").trim();
+    })
+    .filter(function(code) {
+      return code;
+    });
 }
