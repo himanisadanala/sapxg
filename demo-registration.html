@@ -8,13 +8,16 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=26.0">
+  <link rel="stylesheet" href="styles.css?v=27.0">
   <link rel="icon" type="image/png" href="favicon.png">
   <style>
     .demo-registration {
       max-width: 1000px;
       padding-top: 56px;
       padding-bottom: 72px;
+    }
+    body.training-registration-page {
+      background: #f1f5f9;
     }
     .demo-registration h1 {
       margin: 0 0 12px;
@@ -29,8 +32,83 @@
     .demo-registration .pre-training-form {
       width: 100%;
       max-width: 850px;
-      margin: 0 auto;
+      margin: 24px auto 0;
+      padding: 48px 58px;
       box-sizing: border-box;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 28px;
+      background: #fff;
+      border: 0;
+      border-radius: 22px;
+      box-shadow: 12px 12px 0 #facc15;
+    }
+    .selected-training-banner {
+      max-width: 850px;
+      margin: 28px auto 0;
+      padding: 16px 24px;
+      box-sizing: border-box;
+      background: #1b2438;
+      color: #facc15;
+      font: 600 19px/1.45 'Space Grotesk', sans-serif;
+      overflow-wrap: anywhere;
+    }
+    .selected-training-banner [aria-hidden="true"] {
+      margin-right: 8px;
+    }
+    .demo-registration .pre-training-form > label,
+    .demo-registration .pre-training-form > #training-code-selector {
+      min-width: 0;
+      color: #111827;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+    .demo-registration .pre-training-form input,
+    .demo-registration .pre-training-form select,
+    .demo-registration .pre-training-form textarea {
+      width: 100%;
+      min-width: 0;
+      box-sizing: border-box;
+      margin-top: 12px;
+      padding: 10px 0 12px;
+      border: 0;
+      border-bottom: 1px solid #d7dee8;
+      border-radius: 0;
+      background: transparent;
+      color: #5f6878;
+      font: 600 18px/1.4 Inter, sans-serif;
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .demo-registration .pre-training-form input::placeholder,
+    .demo-registration .pre-training-form textarea::placeholder {
+      color: #707b8b;
+      opacity: 1;
+    }
+    .demo-registration .pre-training-form select:disabled {
+      opacity: 1;
+      -webkit-text-fill-color: #5f6878;
+    }
+    .demo-registration .phone-fields {
+      display: flex;
+      gap: 12px;
+      min-width: 0;
+    }
+    .demo-registration .phone-fields .country-code-select {
+      flex: 0 0 150px;
+    }
+    .demo-registration .phone-fields .phone-number {
+      flex: 1 1 auto;
+    }
+    .demo-registration .pre-training-form textarea {
+      min-height: 100px;
+      resize: vertical;
+    }
+    .demo-registration .pre-training-form button {
+      grid-column: 1 / -1;
+      justify-self: start;
     }
     .demo-registration .pre-training-full-width {
       grid-column: 1 / -1;
@@ -42,6 +120,7 @@
       gap: 21px 18px;
     }
     .demo-registration .form-status {
+      grid-column: 1 / -1;
       margin: 0;
     }
     .demo-registration [hidden] {
@@ -49,15 +128,23 @@
     }
     @media (max-width: 760px) {
       .demo-registration .pre-training-full-width {
-        grid-column: auto;
+        grid-column: 1 / -1;
       }
       .demo-registration .demo-extra-fields:not([hidden]) {
         grid-template-columns: 1fr;
       }
+      .demo-registration .pre-training-form {
+        grid-template-columns: 1fr;
+        gap: 22px;
+        padding: 30px 24px;
+      }
+      .demo-registration .phone-fields .country-code-select {
+        flex-basis: 120px;
+      }
     }
   </style>
 </head>
-<body>
+<body class="training-registration-page">
   <header class="site-header">
     <a class="brand" href="index.html#home" aria-label="SAPXG home">
       <img class="full-logo" src="sapxg logo.png" alt="SAPXG - A Smart Analytics &amp; Planning Experts Group">
@@ -72,29 +159,22 @@
       </div>
     </div>
     <p class="demo-registration-intro">Complete the form below for your selected program:</p>
+    <div class="selected-training-banner" id="selected-training-banner" hidden>
+      <span aria-hidden="true">&#128204;</span><strong>Selected:</strong>
+      <span id="selected-training-banner-code"></span>
+    </div>
 
     <form class="contact-form pre-training-form" id="career-form" data-demo-form="true">
-      <div class="pre-training-full-width" id="training-code-selector">
-        <label>Training Code
-          <select name="training_code" id="registration-training-code" required>
-            <option value="" disabled selected>Select a training code</option>
-          </select>
-        </label>
-        <p id="registration-training-status" role="status" aria-live="polite"></p>
-      </div>
-      <label class="pre-training-full-width" id="selected-training-code-field" hidden>Selected Training Code
-        <input type="text" id="selected-training-code-display" readonly>
-      </label>
       <input type="hidden" name="training_code" id="selected-training-code" value="">
       <label>Name
-        <input type="text" name="name" placeholder="Your full name" autocomplete="name" required>
+        <input type="text" name="name" placeholder="Your name" autocomplete="name" required>
       </label>
       <label>Email
         <input type="email" name="email" placeholder="you@email.com" autocomplete="email" required>
       </label>
       <label>Contact Number
-          <div style="display: flex; gap: 8px;">
-            <select name="country_code" style="width: 100px; flex-shrink: 0;" required>
+          <div class="phone-fields">
+            <select name="country_code" class="country-code-select" required>
               <option value="+1">+1 (US)</option>
               <option value="+44">+44 (UK)</option>
               <option value="+61">+61 (AU)</option>
@@ -333,9 +413,20 @@
               <option value="+260">+260 (ZM)</option>
               <option value="+263">+263 (ZW)</option>
             </select>
-            <input type="tel" name="phone" placeholder="Enter your phone number" required style="flex-grow: 1;">
+            <input type="tel" name="phone" class="phone-number" placeholder="Your contact number" autocomplete="tel" required>
           </div>
         </label>
+      <label id="selected-training-code-field" hidden>Training Code
+        <input type="text" id="selected-training-code-display" readonly>
+      </label>
+      <div id="training-code-selector">
+        <label>Training Code
+          <select name="training_code" id="registration-training-code" required>
+            <option value="" disabled selected>Select a training code</option>
+          </select>
+        </label>
+        <p id="registration-training-status" role="status" aria-live="polite"></p>
+      </div>
       <div class="demo-extra-fields" id="demo-specific-fields" hidden>
         <label>Education Background (Degree)
           <input type="text" name="education" placeholder="e.g. B.Tech in Computer Science" required>
@@ -369,7 +460,7 @@
         </label>
       </div>
       <label class="pre-training-full-width">Brief on why you want to take this training
-        <textarea name="brief" rows="4" placeholder="Tell us what you hope to learn..." required></textarea>
+        <textarea name="brief" rows="4" placeholder="Tell us why you're interested..." required></textarea>
       </label>
       <button class="button button-yellow" type="submit">Submit Details <span>&#8594;</span></button>
       <p class="form-status pre-training-full-width" role="status" aria-live="polite"></p>
@@ -377,6 +468,6 @@
   </main>
 
   <script src="country-search.js"></script>
-  <script src="script.js?v=20"></script>
+  <script src="script.js?v=21"></script>
 </body>
 </html>

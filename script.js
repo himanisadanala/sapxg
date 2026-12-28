@@ -58,7 +58,7 @@ document.querySelectorAll('.main-nav a').forEach((link) => {
 });
 
 document.querySelectorAll('.training .training-row').forEach((row) => {
-  const status = row.querySelector('strong');
+  const status = row.querySelector('strong, .training-registration-link');
   const isOpenForRegistration = status
     && status.textContent.trim().toLowerCase() === 'open for registration';
 
@@ -80,6 +80,7 @@ const TRAINING_REGISTRATION_CODES = [
   'HOCS_LO_2610 - SAP HANA Cloud (HANA Cloud) - Online',
   'SACP-OP-B1 - SAP Analytics Cloud Planning Hands-on (SAC Planning / Analytics) - On premises',
   'SDSP-OP-B1 - SAP Datasphere Hands-on (Datasphere) - On premises',
+  'SAPA-LO-2612',
 ];
 const isTrainingRegistrationCode = TRAINING_REGISTRATION_CODES.some(
   (code) => code.toLowerCase() === registrationTrainingCode.trim().toLowerCase()
@@ -200,16 +201,24 @@ if (registrationTrainingSelect) {
   const selectedTrainingCodeField = document.querySelector('#selected-training-code-field');
   const selectedTrainingCodeDisplay = document.querySelector('#selected-training-code-display');
   const selectedTrainingCodeInput = document.querySelector('#selected-training-code');
+  const selectedTrainingBanner = document.querySelector('#selected-training-banner');
+  const selectedTrainingBannerCode = document.querySelector('#selected-training-banner-code');
 
   if (registrationTrainingCode) {
     registrationTrainingSelect.name = '_training_code';
     registrationTrainingSelect.required = false;
-    trainingCodeSelector.hidden = true;
-    selectedTrainingCodeField.hidden = false;
-    selectedTrainingCodeDisplay.value = registrationTrainingCode;
     selectedTrainingCodeInput.value = registrationTrainingCode;
+    selectedTrainingBanner.hidden = false;
+    selectedTrainingBannerCode.textContent = registrationTrainingCode;
 
-    if (!isTrainingRegistrationCode) {
+    if (isTrainingRegistrationCode) {
+      registrationTrainingSelect.disabled = true;
+      trainingCodeSelector.hidden = false;
+      selectedTrainingCodeField.hidden = true;
+    } else {
+      trainingCodeSelector.hidden = true;
+      selectedTrainingCodeField.hidden = false;
+      selectedTrainingCodeDisplay.value = registrationTrainingCode;
       document.querySelector('#registration-form-label').lastChild.textContent = ' Demo Form';
       document.querySelector('#registration-form-heading').textContent = 'Demo Form';
       document.title = 'Demo Form | SAPXG Tech Private Limited';

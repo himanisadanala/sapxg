@@ -992,6 +992,18 @@ body {
   font-size: 14px !important;
 }
 
+.training .training-row a.training-registration-link {
+  font-weight: 600 !important;
+  color: #facc15 !important;
+  font-size: 14px !important;
+  text-decoration: none !important;
+}
+
+.training .training-row a.training-registration-link:hover,
+.training .training-row a.training-registration-link:focus-visible {
+  text-decoration: underline !important;
+}
+
 .training .training-row a {
   font-size: 22px !important;
   color: #facc15 !important;
