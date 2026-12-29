@@ -1,92 +1,65 @@
-/*
- * Google Apps Script — Training Registration Handler
- *
- * Deploy this handler to the web app URL used by script.js.
- */
+// Google Apps Script for Registration form with CV upload to Google Drive
+// Paste this in your Google Sheet's Apps Script editor
+// (Extensions → Apps Script)
+// IMPORTANT: After pasting, Deploy → Manage deployments → Edit → New Version → Deploy
 
 function doPost(e) {
   try {
-    var spreadsheet = SpreadsheetApp.openById("1PXddexlxDv5iIVWX0AB2KFpHatWHDEHPSM_F4ssYDvs");
-    var sheet = spreadsheet.getSheetById(0);
-    if (!sheet) {
-      throw new Error("The worksheet with ID 0 is missing from the TrainingREG spreadsheet.");
+    var data = JSON.parse(e.postData.contents);
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    
+    var cvLink = '';
+    
+    // If a file was uploaded (sent as base64)
+    if (data.fileData && data.fileName) {
+      var decoded = Utilities.base64Decode(data.fileData);
+      var blob = Utilities.newBlob(decoded, data.fileType || 'application/pdf', data.fileName);
+      
+      // Save to Google Drive (creates a folder called "SAPXG_CVs" if it doesn't exist)
+      var folders = DriveApp.getFoldersByName('SAPXG_CVs');
+      var folder;
+      if (folders.hasNext()) {
+        folder = folders.next();
+      } else {
+        folder = DriveApp.createFolder('SAPXG_CVs');
+      }
+      
+      var file = folder.createFile(blob);
+      file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      cvLink = file.getUrl();
     }
-
-    var data;
-    if (e && e.parameter && e.parameter.name) {
-      data = e.parameter;
-    } else if (e && e.postData && e.postData.contents) {
-      data = JSON.parse(e.postData.contents);
-    } else {
-      throw new Error("Missing training registration data.");
-    }
-
-    var trainingTopics = String(data.training_code || "").toUpperCase();
-    var timestamp = Utilities.formatDate(
-      new Date(),
-      "GMT+05:30",
-      "dd/MM/yyyy HH:mm:ss"
-    );
-    var row = [
-      data.name || "",
-      data.email || "",
-      data.phone || "",
-      data.training_code || "",
-      data.brief || "",
-      data.link || "",
-      timestamp,
-      trainingTopics.indexOf("SAC") !== -1 ? "X" : "",
-      trainingTopics.indexOf("DATASPHERE") !== -1 ? "X" : "",
-      trainingTopics.indexOf("BI/BW") !== -1 ? "X" : "",
-      trainingTopics.indexOf("HANA") !== -1 ? "X" : ""
-    ];
-
-    var existingColumnCount = sheet.getLastColumn();
-    if (existingColumnCount < 7) {
-      throw new Error("The worksheet must have its existing columns through TimeStamp.");
-    }
-    sheet.appendRow(row.slice(0, existingColumnCount));
-    sheet.autoResizeColumn(7);
-    SpreadsheetApp.flush();
-
+    
+    var techString = data.technologies || '';
+    var hasSAC = techString.includes('SAC') ? 'X' : '';
+    var hasDatasphere = techString.includes('DATASPHERE') ? 'X' : '';
+    var hasBIBW = techString.includes('BI/BW') ? 'X' : '';
+    var hasHANA = techString.includes('HANA') ? 'X' : '';
+    
+    // Format timestamp in Indian Standard Time (IST / GMT+05:30) as DD/MM/YYYY HH:mm:ss
+    var formattedTimestamp = Utilities.formatDate(new Date(), "GMT+05:30", "dd/MM/yyyy HH:mm:ss");
+    
+    sheet.appendRow([
+      data.fullname || '',       // A: Name
+      data.email || '',          // B: Email
+      data.phone || '',          // C: Contact Number
+      data.totalexp || '',       // D: Total Experience
+      data.relevantexp || '',    // E: Relevant Experience
+      data.projects || '',       // F: Number of projects completed in relevant platform
+      cvLink,                    // G: CV Upload (Google Drive link)
+      formattedTimestamp,        // H: Timestamp (dd/MM/yyyy HH:mm:ss)
+      hasSAC,                    // I: SAC
+      hasDatasphere,             // J: DATASPHERE
+      hasBIBW,                   // K: BI/BW
+      hasHANA                    // L: HANA
+    ]);
+    
     return ContentService
-      .createTextOutput(JSON.stringify({
-        status: "success",
-        message: "Training registration saved."
-      }))
+      .createTextOutput(JSON.stringify({ status: 'success', cvLink: cvLink }))
       .setMimeType(ContentService.MimeType.JSON);
+      
   } catch (error) {
     return ContentService
-      .createTextOutput(JSON.stringify({
-        status: "error",
-        message: error.message || String(error)
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-}
-
-function doGet(e) {
-  try {
-    var spreadsheet = SpreadsheetApp.openById("1PXddexlxDv5iIVWX0AB2KFpHatWHDEHPSM_F4ssYDvs");
-    var sheet = spreadsheet.getSheetById(0);
-    if (!sheet) {
-      throw new Error("The worksheet with ID 0 is missing.");
-    }
-
-    return ContentService
-      .createTextOutput(JSON.stringify({
-        status: "ok",
-        message: "Training registration endpoint can access the target worksheet.",
-        worksheetId: sheet.getSheetId(),
-        existingColumns: sheet.getLastColumn()
-      }))
-      .setMimeType(ContentService.MimeType.JSON);
-  } catch (error) {
-    return ContentService
-      .createTextOutput(JSON.stringify({
-        status: "error",
-        message: error.message || String(error)
-      }))
+      .createTextOutput(JSON.stringify({ status: 'error', message: error.toString() }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 }

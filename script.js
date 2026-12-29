@@ -68,6 +68,7 @@ document.querySelectorAll('.training .training-row').forEach((row) => {
 
 // ✅ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxL4yKMIO9Me92_FB_9l3se0TOM36w-B2yLa0_ufM00JbjZ5AokPuW4QWMbC_kp1hXYSQ/exec';
+const GOOGLE_SHEET_CAREER_URL = 'https://script.google.com/macros/s/AKfycbz_HfKPYE1ghLxgBFYAICfJDRtTg4BAojgjsUkGlfY0jSCPD7blXz-3p1PHzwCb-3hV/exec';
 const GOOGLE_SHEET_DEMO_URL = 'https://script.google.com/macros/s/AKfycbx2k74hm3bozOCmlT1_cs1KBE0pJg9Guphc0tT6UBrdabfuSBz5UoQsfgeTKhdmbII-5A/exec';
 const TRAINING_REGISTRATION_CODES = [
   'BDCS_LO_2610 - SAP Business Data Cloud Core Skills (BDC) - Online',
@@ -347,9 +348,9 @@ if (careerForm) {
     const statusMsg = careerForm.querySelector('.form-status');
     const originalText = submitBtn.innerHTML;
 
-    const endpoint = isDemoCodeForm
+    const endpoint = careerForm.dataset.demoForm === 'true'
       ? GOOGLE_SHEET_DEMO_URL
-      : GOOGLE_SHEET_REGISTER_URL;
+      : GOOGLE_SHEET_CAREER_URL;
 
     if (!endpoint) {
       statusMsg.textContent = 'This form is not connected yet. Configure its Google Sheets web app URL first.';
@@ -373,16 +374,12 @@ if (careerForm) {
       Object.assign(formData, {
         education: careerForm.querySelector('[name="education"]').value,
         current_role: careerForm.querySelector('[name="current_role"]').value,
+        current_technology: careerForm.querySelector('[name="current_technology"]').value,
         technology_experience_years: careerForm.querySelector('[name="technology_experience_years"]').value,
         work_location: careerForm.querySelector('[name="work_location"]').value,
         training_preference: careerForm.querySelector('[name="training_preference"]').value,
         already_working: careerForm.querySelector('[name="already_working"]').value,
       });
-    }
-
-    const currentTechnologyField = careerForm.querySelector('[name="current_technology"]');
-    if (currentTechnologyField && !currentTechnologyField.disabled) {
-      formData.current_technology = currentTechnologyField.value.trim();
     }
 
     formData.training_code = trainingSelect
