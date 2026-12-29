@@ -2,13 +2,13 @@
  * Google Apps Script — Career Form Handler
  * 
  * INSTRUCTIONS:
- * 1. Open your Google Sheet for Careers
+ * 1. Open the Google Sheet that receives training registrations
  * 2. Go to Extensions → Apps Script
- * 3. Delete all existing code and paste this entire file
- * 4. Save, then Deploy → New deployment → Web app
- *    - Execute as: Me
- *    - Who has access: Anyone
- * 5. Deploy the updated version of the web app.
+ * 3. Replace the existing handler code with this entire file
+ * 4. Save, then Deploy → Manage deployments → Edit the existing web app
+ *    → select New version → Deploy (keep its URL so script.js stays connected)
+ * 5. If there is no existing deployment, create a Web app deployment and
+ *    update GOOGLE_SHEET_CAREER_URL in script.js with its URL.
  */
 
 function doPost(e) {
@@ -23,25 +23,14 @@ function doPost(e) {
       data = JSON.parse(e.postData.contents);
     }
     
-    // Format timestamp in Indian Standard Time (IST / GMT+05:30)
-    var formattedTimestamp = Utilities.formatDate(new Date(), "GMT+05:30", "dd/MM/yyyy HH:mm:ss");
-    
     sheet.appendRow([
-      data.training_code || '',                  // A: Training Code
-      formattedTimestamp,                        // B: Timestamp
-      data.name || '',                            // C: Name
-      data.email || '',                           // D: Email
-      data.phone || '',                           // E: Contact Number
-      data.education || '',                       // F: Education Background (Degree)
-      data.current_role || '',                    // G: Current Role
-      data.technology_experience_years || '',     // H: Current Technology Years of Experience
-      data.work_location || '',                   // I: Current Work Location
-      data.training_preference || '',             // J: Training Preference
-      data.already_working || '',                 // K: Already working
-      data.brief || '',                           // L: Brief on why you want to take this training
-      'New',                                      // M: Status
-      ''                                          // N: Remarks
+      data.name || '',         // A: Name
+      data.email || '',        // B: Email
+      data.phone || '',        // C: Contact Number
+      data.training_code || '', // D: Training Code
+      data.brief || ''         // E: Brief
     ]);
+    SpreadsheetApp.flush();
     
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'success', message: 'Data saved successfully' }))
@@ -57,6 +46,6 @@ function doPost(e) {
 // Handle GET requests (for testing the deployment)
 function doGet(e) {
   return ContentService
-    .createTextOutput(JSON.stringify({ status: 'ok', message: 'SAPXG Career Form endpoint is active' }))
+    .createTextOutput(JSON.stringify({ status: 'ok', message: 'SAPXG training registration endpoint is active' }))
     .setMimeType(ContentService.MimeType.JSON);
 }
