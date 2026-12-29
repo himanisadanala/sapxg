@@ -9,7 +9,7 @@ function doPost(e) {
     var spreadsheet = SpreadsheetApp.openById("1PXddexlxDv5iIVWX0AB2KFpHatWHDEHPSM_F4ssYDvs");
     var sheet = spreadsheet.getSheetById(0);
     if (!sheet) {
-      throw new Error('The worksheet with ID 0 from the TrainingREG spreadsheet is missing.');
+      throw new Error("The worksheet with ID 0 is missing from the TrainingREG spreadsheet.");
     }
 
     var data;
@@ -22,7 +22,11 @@ function doPost(e) {
     }
 
     var trainingTopics = String(data.training_code || "").toUpperCase();
-    var timestamp = Utilities.formatDate(new Date(), "GMT+05:30", "dd/MM/yyyy HH:mm:ss");
+    var timestamp = Utilities.formatDate(
+      new Date(),
+      "GMT+05:30",
+      "dd/MM/yyyy HH:mm:ss"
+    );
     var row = [
       data.name || "",
       data.email || "",
@@ -36,26 +40,53 @@ function doPost(e) {
       trainingTopics.indexOf("BI/BW") !== -1 ? "X" : "",
       trainingTopics.indexOf("HANA") !== -1 ? "X" : ""
     ];
+
     var existingColumnCount = sheet.getLastColumn();
     if (existingColumnCount < 7) {
-      throw new Error("The TrainingREG sheet must have its existing columns through TimeStamp.");
+      throw new Error("The worksheet must have its existing columns through TimeStamp.");
     }
     sheet.appendRow(row.slice(0, existingColumnCount));
     sheet.autoResizeColumn(7);
     SpreadsheetApp.flush();
 
     return ContentService
-      .createTextOutput(JSON.stringify({ status: "success", message: "Data saved successfully" }))
+      .createTextOutput(JSON.stringify({
+        status: "success",
+        message: "Training registration saved."
+      }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
     return ContentService
-      .createTextOutput(JSON.stringify({ status: "error", message: error.toString() }))
+      .createTextOutput(JSON.stringify({
+        status: "error",
+        message: error.message || String(error)
+      }))
       .setMimeType(ContentService.MimeType.JSON);
   }
 }
 
 function doGet(e) {
-  return ContentService
-    .createTextOutput(JSON.stringify({ status: "ok", message: "Training registration endpoint is active" }))
-    .setMimeType(ContentService.MimeType.JSON);
+  try {
+    var spreadsheet = SpreadsheetApp.openById("1PXddexlxDv5iIVWX0AB2KFpHatWHDEHPSM_F4ssYDvs");
+    var sheet = spreadsheet.getSheetById(0);
+    if (!sheet) {
+      throw new Error("The worksheet with ID 0 is missing.");
+    }
+
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        status: "ok",
+        message: "Training registration endpoint can access the target worksheet.",
+        worksheetId: sheet.getSheetId(),
+        existingColumns: sheet.getLastColumn()
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (error) {
+    return ContentService
+      .createTextOutput(JSON.stringify({
+        status: "error",
+        message: error.message || String(error)
+      }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
 }
