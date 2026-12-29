@@ -68,7 +68,7 @@ document.querySelectorAll('.training .training-row').forEach((row) => {
 
 // ✅ PASTE YOUR GOOGLE APPS SCRIPT WEB APP URL BELOW
 const GOOGLE_SHEET_URL = 'https://script.google.com/macros/s/AKfycbxL4yKMIO9Me92_FB_9l3se0TOM36w-B2yLa0_ufM00JbjZ5AokPuW4QWMbC_kp1hXYSQ/exec';
-const GOOGLE_SHEET_CAREER_URL = 'https://script.google.com/macros/s/AKfycbz_HfKPYE1ghLxgBFYAICfJDRtTg4BAojgjsUkGlfY0jSCPD7blXz-3p1PHzwCb-3hV/exec';
+const GOOGLE_SHEET_REGISTER_URL = 'https://script.google.com/macros/s/AKfycbz_HfKPYE1ghLxgBFYAICfJDRtTg4BAojgjsUkGlfY0jSCPD7blXz-3p1PHzwCb-3hV/exec';
 const GOOGLE_SHEET_DEMO_URL = 'https://script.google.com/macros/s/AKfycbx2k74hm3bozOCmlT1_cs1KBE0pJg9Guphc0tT6UBrdabfuSBz5UoQsfgeTKhdmbII-5A/exec';
 const TRAINING_REGISTRATION_CODES = [
   'BDCS_LO_2610 - SAP Business Data Cloud Core Skills (BDC) - Online',
@@ -350,7 +350,7 @@ if (careerForm) {
 
     const endpoint = careerForm.dataset.demoForm === 'true'
       ? GOOGLE_SHEET_DEMO_URL
-      : GOOGLE_SHEET_CAREER_URL;
+      : GOOGLE_SHEET_REGISTER_URL;
 
     if (!endpoint) {
       statusMsg.textContent = 'This form is not connected yet. Configure its Google Sheets web app URL first.';

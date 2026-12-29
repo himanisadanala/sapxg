@@ -5,8 +5,8 @@ function doPost(e) {
     }
 
     var data = JSON.parse(e.postData.contents);
-    var spreadsheet = SpreadsheetApp.openById("1zD9AOsBOTHR_Ew07dePEJQvgHrl8RNDBs1JM47SotAY");
-    var codeSheet = spreadsheet.getSheetByName("TrainingCodes");
+    var codeSpreadsheet = SpreadsheetApp.openById("1zD9AOsBOTHR_Ew07dePEJQvgHrl8RNDBs1JM47SotAY");
+    var codeSheet = codeSpreadsheet.getSheetByName("TrainingCodes");
     if (!codeSheet) {
       throw new Error('The "TrainingCodes" sheet is missing.');
     }
@@ -19,13 +19,10 @@ function doPost(e) {
       throw new Error("Please select an active training code.");
     }
 
-    var sheets = spreadsheet.getSheets().filter(function(candidate) {
-      return candidate.getName() !== "TrainingCodes";
-    });
-    var sheet = sheets.length ? sheets[0] : null;
-
+    var spreadsheet = SpreadsheetApp.openById("1PXddexlxDv5iIVWX0AB2KFpHatWHDEHPSM_F4ssYDvs");
+    var sheet = spreadsheet.getSheetByName("TrainingREG");
     if (!sheet) {
-      throw new Error("The spreadsheet does not contain a worksheet.");
+      throw new Error('The "TrainingREG" sheet is missing.');
     }
 
     var timestamp = Utilities.formatDate(
@@ -34,23 +31,25 @@ function doPost(e) {
       "dd/MM/yyyy HH:mm:ss"
     );
 
-    sheet.appendRow([
-      trainingCode,
-      timestamp,
+    var trainingTopics = trainingCode.toUpperCase();
+    var row = [
       data.name || "",
       data.email || "",
       data.phone || "",
-      data.education || "",
-      data.current_role || "",
-      data.current_technology || "",
-      data.technology_experience_years || "",
-      data.work_location || "",
-      data.training_preference || "",
-      data.already_working || "",
-      data.brief || "",
-      data.status || "New",
-      data.remarks || ""
-    ]);
+      "",
+      "",
+      "",
+      timestamp,
+      trainingTopics.indexOf("SAC") !== -1 ? "X" : "",
+      trainingTopics.indexOf("DATASPHERE") !== -1 ? "X" : "",
+      trainingTopics.indexOf("BI/BW") !== -1 ? "X" : "",
+      trainingTopics.indexOf("HANA") !== -1 ? "X" : ""
+    ];
+    var existingColumnCount = sheet.getLastColumn();
+    if (existingColumnCount < 7) {
+      throw new Error("The TrainingREG sheet must have its existing columns through TimeStamp.");
+    }
+    sheet.appendRow(row.slice(0, existingColumnCount));
 
     return ContentService
       .createTextOutput(JSON.stringify({
