@@ -44,14 +44,14 @@ function doPost(e) {
       data.phone || '',          // C: Contact Number
       data.totalexp || '',       // D: Total Experience
       data.relevantexp || '',    // E: Relevant Experience
-      data.projects || '',       // F: Number of projects completed in relevant platform
-      cvLink,                    // G: CV Upload (Google Drive link)
-      formattedTimestamp,        // H: Timestamp (dd/MM/yyyy HH:mm:ss)
-      hasSAC,                    // I: SAC
-      hasDatasphere,             // J: DATASPHERE
-      hasBIBW,                   // K: BI/BW
-      hasHANA                    // L: HANA
+      cvLink,                    // F: CV Upload (Google Drive link)
+      formattedTimestamp,        // G: Timestamp (dd/MM/yyyy HH:mm:ss)
+      hasSAC,                    // H: SAC
+      hasDatasphere,             // I: DATASPHERE
+      hasBIBW,                   // J: BI/BW
+      hasHANA                    // K: HANA
     ]);
+    sheet.autoResizeColumn(7);
 
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'success', cvLink: cvLink }))
