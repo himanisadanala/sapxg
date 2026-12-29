@@ -7,9 +7,9 @@
 function doPost(e) {
   try {
     var spreadsheet = SpreadsheetApp.openById("1PXddexlxDv5iIVWX0AB2KFpHatWHDEHPSM_F4ssYDvs");
-    var sheet = spreadsheet.getSheetByName("TrainingREG");
+    var sheet = spreadsheet.getSheetById(0);
     if (!sheet) {
-      throw new Error('The "TrainingREG" sheet is missing.');
+      throw new Error('The worksheet with ID 0 from the TrainingREG spreadsheet is missing.');
     }
 
     var data;
