@@ -52,7 +52,7 @@ function doPost(e) {
       hasBIBW,                   // K: BI/BW
       hasHANA                    // L: HANA
     ]);
-    
+
     return ContentService
       .createTextOutput(JSON.stringify({ status: 'success', cvLink: cvLink }))
       .setMimeType(ContentService.MimeType.JSON);

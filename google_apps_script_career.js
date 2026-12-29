@@ -23,15 +23,18 @@ function doPost(e) {
       data = JSON.parse(e.postData.contents);
     }
     
+    var timestamp = Utilities.formatDate(new Date(), "GMT+05:30", "dd/MM/yyyy HH:mm:ss");
+
     sheet.appendRow([
       data.name || '',         // A: Name
       data.email || '',        // B: Email
       data.phone || '',        // C: Contact Number
       data.training_code || '', // D: Training Code
-      data.brief || '',
-      data.link||'',
-      data.timestamp||'',       // E: Brief
+      data.brief || '',        // E: Brief
+      data.link || '',         // F: Link
+      timestamp                // G: Timestamp
     ]);
+    sheet.autoResizeColumn(7);
     SpreadsheetApp.flush();
     
     return ContentService

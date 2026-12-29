@@ -374,12 +374,16 @@ if (careerForm) {
       Object.assign(formData, {
         education: careerForm.querySelector('[name="education"]').value,
         current_role: careerForm.querySelector('[name="current_role"]').value,
-        current_technology: careerForm.querySelector('[name="current_technology"]').value,
         technology_experience_years: careerForm.querySelector('[name="technology_experience_years"]').value,
         work_location: careerForm.querySelector('[name="work_location"]').value,
         training_preference: careerForm.querySelector('[name="training_preference"]').value,
         already_working: careerForm.querySelector('[name="already_working"]').value,
       });
+    }
+
+    const currentTechnologyField = careerForm.querySelector('[name="current_technology"]');
+    if (currentTechnologyField && !currentTechnologyField.disabled) {
+      formData.current_technology = currentTechnologyField.value.trim();
     }
 
     formData.training_code = trainingSelect

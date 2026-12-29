@@ -28,11 +28,6 @@ function doPost(e) {
       throw new Error("The spreadsheet does not contain a worksheet.");
     }
 
-    var currentTechnologyHeader = sheet.getRange(1, 15);
-    if (!currentTechnologyHeader.getDisplayValue()) {
-      currentTechnologyHeader.setValue("Current Technology");
-    }
-
     var timestamp = Utilities.formatDate(
       new Date(),
       "GMT+05:30",
@@ -47,14 +42,14 @@ function doPost(e) {
       data.phone || "",
       data.education || "",
       data.current_role || "",
+      data.current_technology || "",
       data.technology_experience_years || "",
       data.work_location || "",
       data.training_preference || "",
       data.already_working || "",
       data.brief || "",
       data.status || "New",
-      data.remarks || "",
-      data.current_technology || ""
+      data.remarks || ""
     ]);
 
     return ContentService
