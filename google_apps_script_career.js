@@ -28,7 +28,9 @@ function doPost(e) {
       data.email || '',        // B: Email
       data.phone || '',        // C: Contact Number
       data.training_code || '', // D: Training Code
-      data.brief || ''         // E: Brief
+      data.brief || '',
+      data.link||'',
+      data.timestamp||'',       // E: Brief
     ]);
     SpreadsheetApp.flush();
     

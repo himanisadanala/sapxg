@@ -1081,3 +1081,54 @@ body {
 .detail-label::before {
   border-radius: 0 !important;
 }
+
+.contact-form,
+.register-form {
+  width: min(100%, 850px);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.contact-form label,
+.register-form label {
+  text-align: center;
+}
+
+.contact-form input,
+.contact-form select,
+.contact-form textarea,
+.register-form input,
+.register-form select,
+.register-form textarea {
+  text-align: center;
+}
+
+.contact-form select,
+.register-form select {
+  text-align-last: center;
+}
+
+.contact-form .button,
+.contact-form button,
+.register-form button {
+  justify-self: center;
+}
+
+.contact-form .form-status,
+.register-form .form-status,
+.register-status {
+  text-align: center;
+}
+
+.contact-form .checkbox-group,
+.register-form .checkbox-group {
+  justify-content: center;
+}
+
+.register-form .submit-row {
+  justify-content: center;
+}
+
+.demo-registration .selected-training-banner {
+  text-align: center;
+}

@@ -29,6 +29,7 @@
       max-width: 680px; margin: 0 auto;
       padding: clamp(40px,6vw,72px) clamp(22px,6vw,48px);
     }
+    .register-content .contact-form { margin-top: 0; }
 
     .register-title-area { margin-bottom: 36px; }
     .register-label {
@@ -67,6 +68,8 @@
       color: var(--ink);
     }
     .register-form label.full-width { grid-column: 1 / -1; }
+    .contact-form [hidden],
+    .register-form [hidden] { display: none !important; }
     .register-form input,
     .register-form select,
     .register-form textarea {
@@ -79,6 +82,11 @@
     .register-form select:focus,
     .register-form textarea:focus { border-color: var(--blue); }
     .register-form select { cursor: pointer; }
+    .training-code-static {
+      min-height: 41px; padding: 10px 0; border-bottom: 1px solid var(--line);
+      color: var(--ink); font: 14px 'DM Sans', sans-serif;
+      letter-spacing: normal; text-transform: none; overflow-wrap: anywhere;
+    }
 
     /* Checkboxes */
     .checkbox-group {
@@ -116,7 +124,7 @@
     /* Submit */
     .register-form .submit-row {
       grid-column: 1 / -1; display: flex; align-items: center;
-      justify-content: space-between; gap: 16px; margin-top: 8px;
+      justify-content: center; flex-wrap: wrap; gap: 16px; margin-top: 8px;
     }
     .register-btn {
       display: inline-flex; align-items: center; gap: 12px;
@@ -414,7 +422,7 @@
             <input type="tel" name="phone" placeholder="Your contact number" required style="flex-grow: 1;">
           </div>
         </label>
-        <label>Training Code
+        <label id="training-code-select-field">Training Code
           <select name="training_code" required>
             <option value="" disabled selected hidden>Enter training code</option>
             <option value="SACP-OP-B1 - SAP Analytics Cloud Planning Hands-on (SAC Planning / Analytics) - On premises">SACP-OP-B1 - SAP Analytics Cloud Planning Hands-on (SAC Planning / Analytics) - On premises</option>
@@ -428,10 +436,13 @@
             <option value="HOCS_LO_2610 - SAP HANA Cloud (HANA Cloud) - Online">HOCS_LO_2610 - SAP HANA Cloud (HANA Cloud) - Online</option>
           </select>
         </label>
+        <label id="training-code-static-field" hidden>Training Code
+          <span class="training-code-static" id="training-code-static"></span>
+        </label>
         <label style="grid-column: 1 / -1;">Brief on why you want to take this training
           <textarea name="brief" rows="4" placeholder="Tell us why you're interested..." required></textarea>
         </label>
-        <button class="button button-yellow" type="submit" style="justify-self: start; margin-top: 10px;">Submit Details <span>&#8594;</span></button>
+        <button class="button button-yellow" type="submit" style="justify-self: center; margin-top: 10px;">Submit Details <span>&#8594;</span></button>
         <p class="form-status" role="status"></p>
       </form>
     </main>
@@ -448,6 +459,9 @@
   document.addEventListener('DOMContentLoaded', () => {
     const select = document.querySelector('select[name="training_code"]');
     const badge = document.getElementById('selected-course');
+    const selectField = document.getElementById('training-code-select-field');
+    const staticField = document.getElementById('training-code-static-field');
+    const staticValue = document.getElementById('training-code-static');
     
     function updateBadge(value) {
       if (badge && value) {
@@ -456,23 +470,31 @@
       }
     }
 
+    function pinCourse(option) {
+      select.disabled = true;
+      selectField.hidden = true;
+      staticField.hidden = false;
+      staticValue.textContent = option.value;
+      updateBadge(option.value);
+
+      let hiddenInput = select.form.querySelector('input[type="hidden"][name="training_code"]');
+      if (!hiddenInput) {
+        hiddenInput = document.createElement('input');
+        hiddenInput.type = 'hidden';
+        hiddenInput.name = 'training_code';
+        select.form.appendChild(hiddenInput);
+      }
+      hiddenInput.value = option.value;
+    }
+
     // 1. Check URL on load
     const params = new URLSearchParams(window.location.search);
     const course = params.get('course');
     if (course && select) {
-      for (let opt of select.options) {
+      for (const opt of select.options) {
         if (opt.value.startsWith(course)) {
           opt.selected = true;
-          select.disabled = true; // Lock the dropdown if coming from link
-          
-          // Add hidden input since disabled select doesn't submit
-          const hidden = document.createElement('input');
-          hidden.type = 'hidden';
-          hidden.name = 'training_code';
-          hidden.value = opt.value;
-          select.parentNode.appendChild(hidden);
-          
-          updateBadge(opt.value);
+          pinCourse(opt);
           break;
         }
       }
@@ -483,12 +505,12 @@
       select.addEventListener('change', (e) => {
         const selectedValue = e.target.value;
         if (selectedValue) {
-          updateBadge(selectedValue);
-          // Extract just the course code (e.g., "BDCS_LO_2610")
+          const option = Array.from(select.options).find(opt => opt.value === selectedValue);
+          if (!option) return;
           const courseCode = selectedValue.split(' ')[0];
-          // Update URL without reloading the page
           const newUrl = window.location.protocol + "//" + window.location.host + window.location.pathname + '?course=' + courseCode;
           window.history.replaceState({path: newUrl}, '', newUrl);
+          pinCourse(option);
         }
       });
     }

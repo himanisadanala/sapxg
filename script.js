@@ -207,18 +207,15 @@ if (registrationTrainingSelect) {
   if (registrationTrainingCode) {
     registrationTrainingSelect.name = '_training_code';
     registrationTrainingSelect.required = false;
+    registrationTrainingSelect.disabled = true;
     selectedTrainingCodeInput.value = registrationTrainingCode;
     selectedTrainingBanner.hidden = false;
     selectedTrainingBannerCode.textContent = registrationTrainingCode;
+    trainingCodeSelector.hidden = true;
+    selectedTrainingCodeField.hidden = false;
+    selectedTrainingCodeDisplay.value = registrationTrainingCode;
 
-    if (isTrainingRegistrationCode) {
-      registrationTrainingSelect.disabled = true;
-      trainingCodeSelector.hidden = false;
-      selectedTrainingCodeField.hidden = true;
-    } else {
-      trainingCodeSelector.hidden = true;
-      selectedTrainingCodeField.hidden = false;
-      selectedTrainingCodeDisplay.value = registrationTrainingCode;
+    if (!isTrainingRegistrationCode) {
       document.querySelector('#registration-form-label').lastChild.textContent = ' Demo Form';
       document.querySelector('#registration-form-heading').textContent = 'Demo Form';
       document.title = 'Demo Form | SAPXG Tech Private Limited';
