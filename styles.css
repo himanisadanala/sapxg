@@ -1132,3 +1132,22 @@ body {
 .demo-registration .selected-training-banner {
   text-align: center;
 }
+
+.demo-registration {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.contact {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.contact-details {
+  justify-items: center;
+  text-align: center;
+}
+
+.contact .contact-form {
+  grid-column: 1;
+  margin-top: 0;
+}
