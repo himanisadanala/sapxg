@@ -124,7 +124,8 @@ function getTrainingCodes_(sheet) {
     "HOCS_LO_2610 - SAP HANA Cloud (HANA Cloud) - Online",
     "SACP-OP-B1 - SAP Analytics Cloud Planning Hands-on (SAC Planning / Analytics) - On premises",
     "SDSP-OP-B1 - SAP Datasphere Hands-on (Datasphere) - On premises",
-    "SAPA-LO-2612"
+    "SAPA-LO-2612",
+    "SAPA-LO-2612- SAP Awareness Session - Online"
   ];
   codes = codes.concat(getDemoCodes_(sheet));
 
