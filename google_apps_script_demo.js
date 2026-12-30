@@ -19,9 +19,9 @@ function doPost(e) {
       throw new Error("Please select an active training code.");
     }
 
-    var sheet = spreadsheet.getSheetByName("TraineesContactForm");
+    var sheet = spreadsheet.getSheetByName("TRAINEESCONTACTFORM");
     if (!sheet) {
-      throw new Error('The "TraineesContactForm" sheet is missing.');
+      throw new Error('The "TRAINEESCONTACTFORM" sheet is missing.');
     }
 
     var currentTechnologyHeader = sheet.getRange(1, 15);
@@ -52,6 +52,7 @@ function doPost(e) {
       data.remarks || "",
       data.current_technology || ""
     ]);
+    Logger.log("Saved demo registration to TRAINEESCONTACTFORM row " + sheet.getLastRow());
 
     return ContentService
       .createTextOutput(JSON.stringify({
@@ -60,6 +61,7 @@ function doPost(e) {
       }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
+    Logger.log("Demo registration failed: " + (error.stack || error));
     return ContentService
       .createTextOutput(JSON.stringify({
         status: "error",

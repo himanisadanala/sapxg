@@ -18,8 +18,9 @@ Then visit `http://localhost:8000`.
 
 ## Form destinations
 
-- Standard training registrations are sent to the `TrainingREG` Apps Script endpoint.
-- Demo-code registrations are sent to the separate `TraineesContactForm` endpoint.
+- Standard training registrations are written to the `SHEET1` tab.
+- Demo-code registrations are written to the `TRAINEESCONTACTFORM` tab.
+- Both registration scripts read accepted codes from the `TrainingCodes` tab.
 - The general contact form uses its own endpoint.
 
-Deploy `google_apps_script_register.js` for `TrainingREG` and `google_apps_script_demo.js` for `TraineesContactForm`. The website routes each registration based on whether its training code is a standard course code or a demo code.
+Deploy `google_apps_script_register.js` to write standard registrations to `SHEET1`, and `google_apps_script_demo.js` to write demo registrations to `TRAINEESCONTACTFORM`. Both scripts use `TrainingCodes` for code validation. The website routes each registration based on whether its training code is a standard course code or a demo code.

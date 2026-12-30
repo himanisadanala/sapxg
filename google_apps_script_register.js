@@ -20,9 +20,9 @@ function doPost(e) {
     }
 
     var spreadsheet = SpreadsheetApp.openById("1PXddexlxDv5iIVWX0AB2KFpHatWHDEHPSM_F4ssYDvs");
-    var sheet = spreadsheet.getSheetByName("TrainingREG");
+    var sheet = spreadsheet.getSheetByName("SHEET1");
     if (!sheet) {
-      throw new Error('The "TrainingREG" sheet is missing.');
+      throw new Error('The "SHEET1" sheet is missing.');
     }
 
     var timestamp = Utilities.formatDate(
@@ -47,9 +47,10 @@ function doPost(e) {
     ];
     var existingColumnCount = sheet.getLastColumn();
     if (existingColumnCount < 7) {
-      throw new Error("The TrainingREG sheet must have its existing columns through TimeStamp.");
+      throw new Error("The SHEET1 sheet must have its existing columns through TimeStamp.");
     }
     sheet.appendRow(row.slice(0, existingColumnCount));
+    Logger.log("Saved standard registration to SHEET1 row " + sheet.getLastRow());
 
     return ContentService
       .createTextOutput(JSON.stringify({
@@ -58,6 +59,7 @@ function doPost(e) {
       }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (error) {
+    Logger.log("Standard registration failed: " + (error.stack || error));
     return ContentService
       .createTextOutput(JSON.stringify({
         status: "error",
