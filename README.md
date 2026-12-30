@@ -20,6 +20,8 @@ Then visit `http://localhost:8000`.
 
 - Standard training registrations are written to the `SHEET1` tab.
 - Demo-code registrations are written to the `TRAINEESCONTACTFORM` tab.
+- If that tab is missing, the demo registration script creates it with the expected columns.
+- In the demo tab, `Current Technology` follows `Current Role`.
 - Both registration scripts read accepted codes from the `TrainingCodes` tab.
 - The general contact form uses its own endpoint.
 

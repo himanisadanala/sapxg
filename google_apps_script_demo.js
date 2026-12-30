@@ -5,8 +5,8 @@ function doPost(e) {
     }
 
     var data = JSON.parse(e.postData.contents);
-    var spreadsheet = SpreadsheetApp.openById("1zD9AOsBOTHR_Ew07dePEJQvgHrl8RNDBs1JM47SotAY");
-    var codeSheet = spreadsheet.getSheetByName("TrainingCodes");
+    var codeSpreadsheet = SpreadsheetApp.openById("1zD9AOsBOTHR_Ew07dePEJQvgHrl8RNDBs1JM47SotAY");
+    var codeSheet = codeSpreadsheet.getSheetByName("TrainingCodes");
     if (!codeSheet) {
       throw new Error('The "TrainingCodes" sheet is missing.');
     }
@@ -19,14 +19,50 @@ function doPost(e) {
       throw new Error("Please select an active training code.");
     }
 
-    var sheet = spreadsheet.getSheetByName("TRAINEESCONTACTFORM");
+    var sheet = codeSpreadsheet.getSheetByName("TRAINEESCONTACTFORM");
     if (!sheet) {
-      throw new Error('The "TRAINEESCONTACTFORM" sheet is missing.');
+      sheet = codeSpreadsheet.insertSheet("TRAINEESCONTACTFORM");
+      sheet.appendRow([
+        "Training Code",
+        "TimeStamp",
+        "Name",
+        "Email",
+        "Contact Number",
+        "Education",
+        "Current Role",
+        "Current Technology",
+        "Technology Experience Years",
+        "Work Location",
+        "Training Preference",
+        "Already Working",
+        "Brief on why you want to take this training",
+        "Status",
+        "Remarks"
+      ]);
     }
 
-    var currentTechnologyHeader = sheet.getRange(1, 15);
-    if (!currentTechnologyHeader.getDisplayValue()) {
-      currentTechnologyHeader.setValue("Current Technology");
+    var lock = LockService.getScriptLock();
+    lock.waitLock(30000);
+    try {
+      var headerWidth = Math.max(sheet.getLastColumn(), 15);
+      var headers = sheet.getRange(1, 1, 1, headerWidth).getDisplayValues()[0];
+      var currentTechnologyColumn = headers.findIndex(function(header) {
+        return String(header || "").trim().toLowerCase() === "current technology";
+      }) + 1;
+
+      if (!currentTechnologyColumn) {
+        currentTechnologyColumn = 15;
+        sheet.getRange(1, currentTechnologyColumn).setValue("Current Technology");
+      }
+
+      if (currentTechnologyColumn !== 8) {
+        sheet.moveColumns(
+          sheet.getRange(1, currentTechnologyColumn, sheet.getMaxRows(), 1),
+          8
+        );
+      }
+    } finally {
+      lock.releaseLock();
     }
 
     var timestamp = Utilities.formatDate(
@@ -43,14 +79,14 @@ function doPost(e) {
       data.phone || "",
       data.education || "",
       data.current_role || "",
+      data.current_technology || "",
       data.technology_experience_years || "",
       data.work_location || "",
       data.training_preference || "",
       data.already_working || "",
       data.brief || "",
       data.status || "New",
-      data.remarks || "",
-      data.current_technology || ""
+      data.remarks || ""
     ]);
     Logger.log("Saved demo registration to TRAINEESCONTACTFORM row " + sheet.getLastRow());
 
