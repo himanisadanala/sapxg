@@ -19,13 +19,9 @@ function doPost(e) {
       throw new Error("Please select an active training code.");
     }
 
-    var sheets = spreadsheet.getSheets().filter(function(candidate) {
-      return candidate.getName() !== "TrainingCodes";
-    });
-    var sheet = sheets.length ? sheets[0] : null;
-
+    var sheet = spreadsheet.getSheetByName("TraineesContactForm");
     if (!sheet) {
-      throw new Error("The spreadsheet does not contain a worksheet.");
+      throw new Error('The "TraineesContactForm" sheet is missing.');
     }
 
     var currentTechnologyHeader = sheet.getRange(1, 15);

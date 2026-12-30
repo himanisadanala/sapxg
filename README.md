@@ -16,4 +16,10 @@ python -m http.server 8000
 
 Then visit `http://localhost:8000`.
 
-The contact form currently demonstrates the front-end success state. Connect it to the company email or CRM before production launch.
+## Form destinations
+
+- Standard training registrations are sent to the `TrainingREG` Apps Script endpoint.
+- Demo-code registrations are sent to the separate `TraineesContactForm` endpoint.
+- The general contact form uses its own endpoint.
+
+Deploy `google_apps_script_register.js` for `TrainingREG` and `google_apps_script_demo.js` for `TraineesContactForm`. The website routes each registration based on whether its training code is a standard course code or a demo code.
