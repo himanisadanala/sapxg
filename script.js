@@ -87,6 +87,24 @@ const isTrainingRegistrationCode = TRAINING_REGISTRATION_CODES.some(
   (code) => code.toLowerCase() === registrationTrainingCode.trim().toLowerCase()
 );
 
+function getRegistrationUrl(code) {
+  const isTrainingCode = TRAINING_REGISTRATION_CODES.some(
+    (trainingCode) => trainingCode.toLowerCase() === code.trim().toLowerCase()
+  );
+  const page = isTrainingCode ? 'training-registration.html' : 'demo-registration.html';
+  return page + '?training_code=' + encodeURIComponent(code);
+}
+
+if (registrationTrainingCode) {
+  const expectedPage = isTrainingRegistrationCode
+    ? 'training-registration.html'
+    : 'demo-registration.html';
+  const currentPage = window.location.pathname.split('/').pop().toLowerCase();
+  if (currentPage !== expectedPage) {
+    window.location.replace(expectedPage + window.location.search);
+  }
+}
+
 function loadDemoTrainingCodes(select, endpoint, statusMsg, selectedCode = '') {
   const callbackName = 'sapxgTrainingCodesCallback';
   const script = document.createElement('script');
@@ -191,8 +209,7 @@ if (demoTrainingSelect) {
 
   demoTrainingSelect.addEventListener('change', () => {
     if (demoTrainingSelect.value) {
-      window.location.href = 'demo-registration.html?training_code='
-        + encodeURIComponent(demoTrainingSelect.value);
+      window.location.href = getRegistrationUrl(demoTrainingSelect.value);
     }
   });
 }
@@ -232,8 +249,7 @@ if (registrationTrainingSelect) {
 
   registrationTrainingSelect.addEventListener('change', () => {
     if (registrationTrainingSelect.value) {
-      window.location.href = 'demo-registration.html?training_code='
-        + encodeURIComponent(registrationTrainingSelect.value);
+      window.location.href = getRegistrationUrl(registrationTrainingSelect.value);
     }
   });
 }
